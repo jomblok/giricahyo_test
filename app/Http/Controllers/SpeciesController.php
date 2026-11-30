@@ -27,7 +27,9 @@ class SpeciesController extends Controller
             // sudah punya batas — dua jalur yang menulis kolom sama tidak
             // boleh punya aturan berbeda.
             'name'            => 'required|string|max:100|unique:species,name',
-            'scientific_name' => 'nullable|string|max:150',
+            // Wajib (keputusan rapat koperasi): nama latin dicetak di
+            // sertifikat, dan jenis tanpa nama latin tidak bisa diverifikasi.
+            'scientific_name' => 'required|string|max:150',
             'density_rho'     => 'required|numeric|min:0.1|max:1.5',
             // Dari mana angka densitas itu diambil. Dibiarkan opsional supaya
             // jenis lama tidak mendadak tidak bisa disunting — tapi kosongnya
@@ -36,6 +38,7 @@ class SpeciesController extends Controller
             'density_reference' => 'nullable|string|max:300',
         ], [
             'name.required'        => 'Nama jenis pohon wajib diisi.',
+            'scientific_name.required' => 'Nama latin wajib diisi.',
             'name.max'             => 'Nama jenis pohon maksimal 100 karakter.',
             'name.unique'          => 'Jenis pohon dengan nama itu sudah ada.',
             'density_rho.required' => 'Densitas kayu wajib diisi.',
@@ -81,7 +84,9 @@ class SpeciesController extends Controller
 
         $validated = $request->validate([
             'name'            => 'required|string|max:100|unique:species,name,' . $species->id,
-            'scientific_name' => 'nullable|string|max:150',
+            // Wajib (keputusan rapat koperasi): nama latin dicetak di
+            // sertifikat, dan jenis tanpa nama latin tidak bisa diverifikasi.
+            'scientific_name' => 'required|string|max:150',
             'density_rho'     => 'required|numeric|min:0.1|max:1.5',
             // Dari mana angka densitas itu diambil. Dibiarkan opsional supaya
             // jenis lama tidak mendadak tidak bisa disunting — tapi kosongnya
@@ -90,6 +95,7 @@ class SpeciesController extends Controller
             'density_reference' => 'nullable|string|max:300',
         ], [
             'name.required'        => 'Nama jenis pohon wajib diisi.',
+            'scientific_name.required' => 'Nama latin wajib diisi.',
             'name.unique'          => 'Jenis pohon dengan nama itu sudah ada.',
             'density_rho.required' => 'Densitas kayu wajib diisi.',
             'density_rho.min'      => 'Densitas kayu di luar jangkauan wajar (0,1 - 1,5).',
