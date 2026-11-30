@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
             CarbonSalarySeeder::class,
             CarbonFundSeeder::class,
             TreeAdoptionSeeder::class,
-            TrendDataSeeder::class,
         ]);
 
         $this->command->info('✅ Semua data awal berhasil diisi.');

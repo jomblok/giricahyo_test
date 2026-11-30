@@ -27,7 +27,7 @@ class AccountSeeder extends Seeder
                 'email'       => 'admin@giricahyo.id',
                 'password'    => Hash::make('admin123'),
                 'role'        => 'admin',
-                'name'        => 'Koperasi Giricahyo',
+                'name'        => 'Koperasi Griya Jati Rasa',
                 'linked_id'   => null,
                 'deactivated' => false,
                 'created_at'  => $now,

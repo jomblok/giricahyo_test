@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Tree;
 use App\Models\Farmer;
-use App\Models\TrendData;
+use App\Models\CarbonMeasurement;
 use App\Models\CarbonFundIncome;
 use App\Models\TreeAdoption;
 use App\Models\CarbonSalary;
@@ -92,8 +92,57 @@ class DashboardController extends Controller
     }
 
     // GET /api/dashboard/trend — data tren tahunan untuk grafik
+    //
+    // DIHITUNG dari data nyata, bukan dibaca dari tabel trend_data. Tabel itu
+    // berisi angka isian dari seeder (1.240–1.935 pohon, 18–89 t CO₂) yang
+    // tidak ada hubungannya dengan 179 pohon di basis data — dan dari situ
+    // pula "+25,4% vs periode lalu" di kartu KPI lahir. Temuan F23 laporan
+    // uji UI/UX.
+    //
+    // Per tahun Y, dari tahun data tertua sampai tahun ini:
+    //   total_co2_ton     — stok CO₂ di akhir Y: untuk tiap pohon, pengukuran
+    //                       TERAKHIR yang tanggalnya ≤ 31 Des Y
+    //   total_trees       — pohon yang sudah punya pengukuran ≤ 31 Des Y
+    //   certificates_sold — sertifikat dengan tanggal adopsi ≤ 31 Des Y
+    //                       (kumulatif, seperti judul grafiknya)
+    //
+    // Selama baru ada satu survei, hasilnya satu tahun saja. Itu jujur:
+    // frontend menyatakan "belum cukup data" alih-alih menggambar tren.
     public function trend(): JsonResponse
     {
-        return response()->json(TrendData::orderBy('year')->get());
+        $ukur = CarbonMeasurement::select('tree_id', 'measurement_date', 'co2_eq_kg')
+            ->orderBy('measurement_date')->orderBy('id')
+            ->get();
+        $adopsi = TreeAdoption::pluck('adopted_date');
+
+        $tahunData = $ukur->pluck('measurement_date')->merge($adopsi)
+            ->filter()
+            ->map(fn ($d) => (int) substr((string) $d, 0, 4));
+
+        if ($tahunData->isEmpty()) {
+            return response()->json([]);
+        }
+
+        $baris = [];
+        for ($y = $tahunData->min(); $y <= (int) now()->year; $y++) {
+            $batas = "{$y}-12-31";
+
+            // Pengukuran berurutan naik, jadi yang tertulis terakhir untuk
+            // setiap pohon adalah pengukuran terbarunya sampai batas itu.
+            $terakhir = [];
+            foreach ($ukur as $m) {
+                if ((string) $m->measurement_date > $batas) break;
+                $terakhir[$m->tree_id] = (float) $m->co2_eq_kg;
+            }
+
+            $baris[] = [
+                'year'              => $y,
+                'total_co2_ton'     => round(array_sum($terakhir) / 1000, 2),
+                'total_trees'       => count($terakhir),
+                'certificates_sold' => $adopsi->filter(fn ($d) => (string) $d <= $batas)->count(),
+            ];
+        }
+
+        return response()->json($baris);
     }
 }
