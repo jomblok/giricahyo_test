@@ -126,6 +126,7 @@ class BuyerController extends Controller
         // sebagai berkas, bukan base64) dicatat di SECURITY.md.
         $buyer = Buyer::with([
             'adoptions.tree.farmer',
+            'adoptions.tree.jenis:name,scientific_name',
             'adoptions.tree.photos' => fn ($q) => $q->orderByDesc('measurement_date')->limit(4),
         ])->findOrFail($id);
 

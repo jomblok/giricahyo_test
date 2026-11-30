@@ -44,7 +44,7 @@ class TreeAdoptionController extends Controller
     // GET /api/adoptions — admin saja
     public function index(): JsonResponse
     {
-        $adoptions = TreeAdoption::with(['tree.farmer', 'buyer'])
+        $adoptions = TreeAdoption::with(['tree.farmer', 'tree.jenis:name,scientific_name', 'buyer'])
                                  ->orderByDesc('adopted_date')
                                  ->get();
         return response()->json($adoptions);
@@ -226,7 +226,7 @@ class TreeAdoptionController extends Controller
 
             return response()->json([
                 'message'  => 'Sertifikat adopsi berhasil dibuat.',
-                'adoption' => $adoption->load(['tree', 'buyer']),
+                'adoption' => $adoption->load(['tree.farmer', 'tree.jenis:name,scientific_name', 'buyer']),
             ], 201);
         });
     }
@@ -247,7 +247,7 @@ class TreeAdoptionController extends Controller
 
         return response()->json([
             'message'  => 'Sertifikat ditandai terverifikasi.',
-            'adoption' => $adoption->load(['tree', 'buyer']),
+            'adoption' => $adoption->load(['tree.farmer', 'tree.jenis:name,scientific_name', 'buyer']),
         ]);
     }
 
@@ -272,7 +272,11 @@ class TreeAdoptionController extends Controller
     {
         $adoption = TreeAdoption::findOrFail($id);
 
-        return DB::transaction(function () use ($adoption) {
+        // $id ikut dibawa ke dalam closure: Audit::catat di bawah memakainya.
+        // Dulu hanya $adoption yang dibawa, sehingga setiap penghapusan
+        // berakhir 500 "Undefined variable $id" — transaksinya dibatalkan dan
+        // sertifikat tidak pernah bisa dihapus sama sekali.
+        return DB::transaction(function () use ($adoption, $id) {
             $danaTerhapus = CarbonFundIncome::where('tree_adoption_id', $adoption->id)->sum('total_amount');
             CarbonFundIncome::where('tree_adoption_id', $adoption->id)->delete();
 
