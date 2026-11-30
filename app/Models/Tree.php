@@ -30,17 +30,25 @@ class Tree extends Model
 
     // ── Formula karbon (dipakai saat insert baru) ─────────────────────────
     // AGB = 0.0673 × (ρ × D² × H)^0.976
-    // BGB = AGB × 0.24
+    // BGB = AGB × 0.26
     // TB  = AGB + BGB
-    // C   = TB × 0.47
-    // CO₂ = C × 3.67
+    // C   = TB × 0.5
+    // CO₂ = C × 44/12
+    //
+    // Konstanta ini sama dengan yang dipakai tim survei lapangan di berkas
+    // Excel-nya. Sebelumnya aplikasi memakai 0.24 / 0.47 / 3.67, sehingga
+    // setiap angka CO₂ aplikasi ±7,4% di bawah hitungan tim lapangan untuk
+    // masukan yang sama. 44/12 adalah perbandingan massa molekul CO₂ (44)
+    // terhadap atom C (12) — ditulis sebagai pecahan, bukan 3.67 yang sudah
+    // dibulatkan. Data lama dihitung ulang oleh migrasi
+    // 2026_10_29_000000_recalculate_carbon_with_field_constants.
     public static function hitungCo2(float $dbhCm, float $heightM, float $densityRho): array
     {
         $agb = 0.0673 * pow($densityRho * $dbhCm * $dbhCm * $heightM, 0.976);
-        $bgb = $agb * 0.24;
+        $bgb = $agb * 0.26;
         $tb  = $agb + $bgb;
-        $c   = $tb * 0.47;
-        $co2 = $c * 3.67;
+        $c   = $tb * 0.5;
+        $co2 = $c * 44 / 12;
 
         return [
             // MASUKAN ikut dikembalikan, bukan cuma keluarannya.
@@ -116,6 +124,15 @@ class Tree extends Model
     public function farmer(): BelongsTo
     {
         return $this->belongsTo(Farmer::class, 'farmer_id');
+    }
+
+    // Katalog jenis untuk pohon ini, dicocokkan lewat NAMA lokal — kolom
+    // trees.species menyimpan nama, bukan id. Dipakai sertifikat untuk
+    // mencetak nama latin (kebutuhan rapat: nama jenis, nama latin, dan GPS
+    // dalam satu lembar).
+    public function jenis(): BelongsTo
+    {
+        return $this->belongsTo(Species::class, 'species', 'name');
     }
 
     public function adoption(): HasOne

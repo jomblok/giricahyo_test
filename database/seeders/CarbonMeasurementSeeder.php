@@ -16,10 +16,10 @@ class CarbonMeasurementSeeder extends Seeder
         $date = '2026-05-01';
 
         // AGB = 0.0673 * (rho * D^2 * H)^0.976
-        // BGB = AGB * 0.24
+        // BGB = AGB * 0.26
         // TB  = AGB + BGB
-        // C   = TB * 0.47
-        // CO2 = C * 3.67
+        // C   = TB * 0.5
+        // CO2 = C * 44/12   (konstanta tim lapangan, lihat Tree::hitungCo2)
         $rows = [
             ['tree_id' => 'GJR-001-001', 'co2_eq_kg' => 87.71],
             ['tree_id' => 'GJR-002-001', 'co2_eq_kg' => 87.71],
@@ -35,10 +35,10 @@ class CarbonMeasurementSeeder extends Seeder
 
         foreach ($rows as $r) {
             $co2 = $r['co2_eq_kg'];
-            $c   = $co2 / 3.67;
-            $tb  = $c  / 0.47;
-            $agb = $tb / 1.24;
-            $bgb = $agb * 0.24;
+            $c   = $co2 * 12 / 44;
+            $tb  = $c  / 0.5;
+            $agb = $tb / 1.26;
+            $bgb = $agb * 0.26;
 
             DB::table('carbon_measurements')->insert([
                 'tree_id'          => $r['tree_id'],
