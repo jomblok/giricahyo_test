@@ -20,9 +20,17 @@ class AuthController extends Controller
     // POST /api/auth/login
     public function login(Request $request): JsonResponse
     {
+        // Pesan ditulis sendiri: proyek ini tidak memasang berkas bahasa
+        // Indonesia untuk Laravel, jadi tanpa ini antarmuka yang berbahasa
+        // Indonesia menampilkan "The email field must be a valid email
+        // address." (temuan F14 laporan uji UI/UX).
         $request->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
+        ], [
+            'email.required'    => 'Email wajib diisi.',
+            'email.email'       => 'Format email tidak valid. Contoh: nama@giricahyo.id',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
         $account = Account::where('email', $request->email)
