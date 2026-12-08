@@ -60,7 +60,36 @@ return [
             'report' => false,
         ],
 
+        // Cloudflare R2 (API-nya kompatibel S3) untuk foto pohon di server
+        // online. Disk Railway hilang setiap deploy, jadi foto tidak boleh
+        // disimpan di sana. R2 tidak mengenal ACL per berkas: bucket dibuat
+        // publik dari dasbor Cloudflare, dan `url` diisi alamat publiknya
+        // (r2.dev atau domain sendiri), bukan endpoint API.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'url' => env('R2_PUBLIC_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Disk Foto Pohon
+    |--------------------------------------------------------------------------
+    |
+    | "public" di laptop (berkas di storage/app/public), "r2" di server online.
+    |
+    */
+
+    'photo_disk' => env('PHOTO_DISK', 'public'),
 
     /*
     |--------------------------------------------------------------------------

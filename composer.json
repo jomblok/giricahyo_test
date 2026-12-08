@@ -22,6 +22,7 @@
         "ext-zip": "*",
         "laravel/framework": "^11.0",
         "laravel/sanctum": "^4.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
         "phpoffice/phpspreadsheet": "^5.9",
         "tymon/jwt-auth": "^2.1"
     },
